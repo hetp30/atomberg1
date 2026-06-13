@@ -8,7 +8,7 @@ import { Toaster } from '@/components/ui/sonner'
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession()
   const pathname = usePathname()
-  const isPublicRoute = pathname === '/login' || pathname === '/api/seed'
+  const isPublicRoute = pathname === '/login' || pathname === '/api/seed' || pathname.startsWith('/invite/')
 
   if (isPublicRoute || !session) {
     return (

@@ -4,94 +4,80 @@ import { NextResponse } from 'next/server'
 
 export async function GET() {
   try {
-    const existingAdmin = await prisma.user.findUnique({ where: { email: 'admin@test.com' } })
-    if (existingAdmin) {
-      return NextResponse.json({ message: 'Already seeded', seeded: false })
-    }
-
     const hashedPassword = await bcrypt.hash('password123', 10)
 
-    const admin = await prisma.user.create({
-      data: {
-        name: 'Super Admin',
+    const admin = await prisma.user.upsert({
+      where: { email: 'admin@test.com' },
+      update: { role: 'ADMIN', department: 'Support Ops' },
+      create: {
+        name: 'Ops Admin',
         email: 'admin@test.com',
         password: hashedPassword,
         role: 'ADMIN',
-        department: 'HR',
+        department: 'Support Ops',
       },
     })
 
-    const manager = await prisma.user.create({
-      data: {
-        name: 'Manager Mike',
-        email: 'manager@test.com',
+    const agent = await prisma.user.upsert({
+      where: { email: 'agent@test.com' },
+      update: { role: 'AGENT', department: 'Customer Support' },
+      create: {
+        name: 'Asha Agent',
+        email: 'agent@test.com',
         password: hashedPassword,
-        role: 'MANAGER',
-        department: 'Sales',
+        role: 'AGENT',
+        department: 'Customer Support',
       },
     })
 
-    const manager2 = await prisma.user.create({
-      data: {
-        name: 'Manager Priya',
-        email: 'manager2@test.com',
+    await prisma.user.upsert({
+      where: { email: 'qa@test.com' },
+      update: { role: 'AGENT', department: 'Quality Team' },
+      create: {
+        name: 'Quality Reviewer',
+        email: 'qa@test.com',
         password: hashedPassword,
-        role: 'MANAGER',
-        department: 'Operations',
+        role: 'AGENT',
+        department: 'Quality Team',
       },
     })
 
-    const employee = await prisma.user.create({
-      data: {
-        name: 'Employee Emma',
-        email: 'employee@test.com',
-        password: hashedPassword,
-        role: 'EMPLOYEE',
-        department: 'Sales',
-        managerId: manager.id,
-      },
+    const existing = await prisma.supportSession.findFirst({
+      where: { title: 'Mixer grinder motor noise diagnosis' },
     })
 
-    const employee2 = await prisma.user.create({
-      data: {
-        name: 'Employee Raj',
-        email: 'employee2@test.com',
-        password: hashedPassword,
-        role: 'EMPLOYEE',
-        department: 'Sales',
-        managerId: manager.id,
-      },
-    })
+    if (!existing) {
+      const sample = await prisma.supportSession.create({
+        data: {
+          title: 'Mixer grinder motor noise diagnosis',
+          customerName: 'Rahul Sharma',
+          customerPhone: '+91 98765 43210',
+          product: 'Atomberg Mixer Grinder',
+          issueSummary: 'Customer reports unusual motor noise after recent installation.',
+          inviteToken: `acl-demo-${Date.now().toString(36)}`,
+          status: 'WAITING',
+          createdById: agent.id,
+        },
+      })
 
-    // Create an active goal cycle
-    const cycle = await prisma.goalCycle.create({
-      data: {
-        name: 'FY 2025-26',
-        phase: 'GOAL_SETTING',
-        windowOpen: new Date('2025-05-01'),
-        windowClose: new Date('2025-06-30'),
-        isActive: true,
-        createdById: admin.id,
-      },
-    })
-
-    // Create a default escalation rule
-    await prisma.escalationRule.create({
-      data: {
-        triggerType: 'NOT_SUBMITTED',
-        daysThreshold: 3,
-        notifyChain: 'EMPLOYEE,MANAGER,ADMIN',
-        isActive: true,
-      },
-    })
+      await prisma.supportEvent.create({
+        data: {
+          sessionId: sample.id,
+          actorId: admin.id,
+          actorRole: 'ADMIN',
+          type: 'DEMO_SEEDED',
+          detail: 'Sample support session created for judge walkthrough.',
+        },
+      })
+    }
 
     return NextResponse.json({
-      message: 'Database seeded successfully!',
+      message: 'AtomCare Live demo database is ready.',
       seeded: true,
       credentials: [
-        { role: 'Employee', email: 'employee@test.com', password: 'password123' },
-        { role: 'Manager', email: 'manager@test.com', password: 'password123' },
+        { role: 'Agent', email: 'agent@test.com', password: 'password123' },
         { role: 'Admin', email: 'admin@test.com', password: 'password123' },
+        { role: 'QA Agent', email: 'qa@test.com', password: 'password123' },
       ],
     })
   } catch (error: any) {

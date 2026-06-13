@@ -9,8 +9,8 @@ import AppShell from '@/components/AppShell'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'GoalTrack | AtomQuest Portal',
-  description: 'In-House Goal Setting & Tracking Portal for Atomberg Technologies',
+  title: 'AtomCare Live | AtomQuest Finale',
+  description: 'Self-hosted video-assisted support platform for AtomQuest Hackathon 1.0 Finale',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

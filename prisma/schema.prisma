@@ -26,9 +26,100 @@ model User {
   checkinComments    CheckinComment[]
   auditLogs          AuditLog[]         @relation("ChangedBy")
   escalationLogs     EscalationLog[]
+  createdSupportSessions SupportSession[] @relation("CreatedSupportSessions")
+  supportParticipants     SupportParticipant[]
+  supportMessages         SupportMessage[]
+  supportEvents           SupportEvent[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model SupportSession {
+  id             String    @id @default(cuid())
+  title          String
+  customerName   String
+  customerPhone  String?
+  product        String
+  issueSummary   String
+  status         String    @default("WAITING") // WAITING | LIVE | ENDED
+  inviteToken    String    @unique
+  recordingState String    @default("NOT_STARTED") // NOT_STARTED | RECORDING | PROCESSING | READY
+  recordingUrl   String?
+  startedAt      DateTime?
+  endedAt        DateTime?
+  createdById    String
+
+  createdBy    User                 @relation("CreatedSupportSessions", fields: [createdById], references: [id], onDelete: Cascade)
+  participants SupportParticipant[]
+  messages     SupportMessage[]
+  events       SupportEvent[]
+  signals      SupportSignal[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SupportParticipant {
+  id          String    @id @default(cuid())
+  sessionId   String
+  userId      String?
+  role        String // AGENT | CUSTOMER
+  displayName String
+  state       String    @default("JOINED") // JOINED | LEFT | RECONNECTING
+  joinedAt    DateTime  @default(now())
+  leftAt      DateTime?
+
+  session SupportSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId, role])
+}
+
+model SupportMessage {
+  id          String   @id @default(cuid())
+  sessionId   String
+  senderId    String?
+  senderRole  String
+  senderName  String
+  body        String
+  attachmentName String?
+  attachmentType String?
+
+  session SupportSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender  User?          @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+}
+
+model SupportEvent {
+  id          String   @id @default(cuid())
+  sessionId   String
+  actorId     String?
+  actorRole   String
+  type        String
+  detail      String
+
+  session SupportSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  actor   User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+}
+
+model SupportSignal {
+  id        String   @id @default(cuid())
+  sessionId String
+  fromRole  String
+  toRole    String
+  type      String // offer | answer | candidate | reset
+  payload   String
+  consumed  Boolean  @default(false)
+
+  session SupportSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([sessionId, toRole, consumed])
 }
 
 model GoalCycle {

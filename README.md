@@ -1,37 +1,96 @@
-# GoalTrack | AtomQuest Hackathon 1.0
+# AtomCare Live | AtomQuest Hackathon 1.0 Finale
 
-A professional, enterprise-grade Goal Setting and Tracking Portal built for Atomberg Technologies.
+AtomCare Live is a browser-first video support platform for customer service teams. Agents create secure support sessions, customers join through a protected invite link, both sides can use video/audio and in-call chat, and the session remains reviewable through history and operations dashboards.
 
-## 🚀 Tech Stack & Hosting Choices
-We chose a modern, serverless architecture to ensure maximum performance, instant scalability, and zero-maintenance infrastructure:
-- **Frontend**: Next.js 14 (App Router), React, Tailwind CSS, shadcn/ui. Chosen for its superior developer experience and highly responsive, accessible UI components.
-- **Backend**: Next.js Serverless API Routes. This eliminates the need for a separate backend server, reducing infrastructure overhead and latency.
-- **Authentication**: NextAuth.js with Credentials Provider and strict Role-Based Access Control (RBAC) via JWTs.
-- **Database**: PostgreSQL (via Supabase) with Prisma ORM. Ensures robust relational data integrity for our complex 8-table schema while remaining cost-effective (Free Tier).
-- **Hosting**: Vercel. Provides automatic CI/CD deployments and serverless edge caching out of the box.
+## Demo Credentials
 
-## 🔑 Demo Login Credentials
-The application is pre-seeded with accounts for all three user journeys. 
-**Password for all accounts:** `password123`
+Password for all demo accounts: `password123`
 
 | Role | Email |
-|------|-------|
-| **Admin** | `admin@test.com` |
-| **Manager** | `manager@test.com` |
-| **Employee** | `employee@test.com` |
+|---|---|
+| Agent | `agent@test.com` |
+| Admin | `admin@test.com` |
+| QA Agent | `qa@test.com` |
 
-*(Note: There are quick-access demo buttons on the login page for convenience).*
+After first deploy or local setup, open `/login` and click **Initialize Demo Database**.
 
-## ⚡ Core Features Implemented
-- **Business Logic Enforced**: 100% total weightage rules, 10% minimum weightage limits, and 8-goal maximums are enforced at both the UI and secure API levels.
-- **Quarterly Gating**: Check-in data entry is mathematically gated by Active Cycle Windows controlled by the Admin.
-- **Progress Scoring**: Graceful division-by-zero handling for all 4 required UoM types (MIN, MAX, TIMELINE, ZERO).
-- **Approval Workflows**: Complete flow for submission, manager review, mandatory rework comments, and locking.
+## Implemented Finale Flow
 
-## 💻 Local Setup Instructions
-If you wish to run this repository locally:
-1. Clone the repository: `git clone <repo-url>`
-2. Install dependencies: `npm install`
-3. Set up the local SQLite database: `npx prisma db push`
-4. Start the server: `npm run dev`
-5. Click "Initialize Demo Database" on the login screen to generate users and cycles.
+- Agent login and command center.
+- Secure session creation with customer/product/issue context.
+- Customer invite link: `/invite/[token]`.
+- Browser call room with camera/microphone controls.
+- WebRTC offer/answer/ICE signaling through application API routes.
+- Persisted in-call chat.
+- Participant join events and session lifecycle audit events.
+- Recording status control with local downloadable browser recording for demo.
+- Session history and live operations dashboards.
+- Role-based access for agent/admin actions.
+
+## Local Setup
+
+```bash
+npm install
+npx prisma db push
+npm run build
+npm start
+```
+
+Local URL:
+
+```text
+http://localhost:3000
+```
+
+This workspace is configured for local port `4000` in `.env`, so you can also run:
+
+```bash
+npx next dev -p 4000
+```
+
+Then open:
+
+```text
+http://localhost:4000/login
+```
+
+## Deployment URL for Submission
+
+Deploy the `portal` folder to Vercel or another Node-compatible host, then submit the deployed URL:
+
+```text
+https://your-atomcare-live-project.vercel.app
+```
+
+Recommended Vercel environment variables:
+
+```env
+DATABASE_URL="file:./dev.db"
+NEXTAUTH_SECRET="replace-with-a-long-random-secret"
+NEXTAUTH_URL="https://your-atomcare-live-project.vercel.app"
+```
+
+For a persistent production database, use Postgres and update `prisma/schema.prisma` provider from `sqlite` to `postgresql`, then set `DATABASE_URL` to the hosted database connection string.
+
+## Judge Demo Script
+
+1. Open the deployed `/login`.
+2. Click **Initialize Demo Database**.
+3. Quick-login as `Agent`.
+4. Click **Quick demo call** or **Create Session**.
+5. Copy the customer invite link.
+6. Open the invite in another browser/incognito window.
+7. Allow camera and microphone permissions on both sides.
+8. Send chat messages both ways.
+9. Toggle mic/camera, test recording status, and end the session.
+10. Open **Session History** and **Live Operations** to show auditability.
+
+## Architecture Notes
+
+The MVP uses the application server for session management, invite validation, chat persistence, lifecycle events, and WebRTC signaling. Media is negotiated with WebRTC in-browser for demo practicality. The production architecture is prepared for replacing peer media with a self-hosted SFU such as mediasoup plus TURN, while keeping the same session, invite, chat, audit, and dashboard layers.
+
+## Known Demo Limitations
+
+- Browser camera/microphone permissions are required.
+- Local recording captures the browser stream for demo download; production recording should be moved to the SFU/media-worker layer.
+- A true production deployment should use Postgres, durable object storage, TURN credentials, HTTPS, and a self-hosted SFU media server.
