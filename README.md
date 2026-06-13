@@ -71,12 +71,20 @@ https://your-atomcare-live-project.vercel.app
 Recommended Vercel environment variables:
 
 ```env
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE?sslmode=require"
 NEXTAUTH_SECRET="replace-with-a-long-random-secret"
 NEXTAUTH_URL="https://your-atomcare-live-project.vercel.app"
 ```
 
-For a persistent production database, use Postgres and update `prisma/schema.prisma` provider from `sqlite` to `postgresql`, then set `DATABASE_URL` to the hosted database connection string.
+Use a hosted Postgres database for Vercel. SQLite is not reliable on Vercel serverless functions because the deployed filesystem is not a normal writable app database. The project is configured for PostgreSQL and the `vercel-build` script runs `prisma db push && next build` so tables are created during deployment.
+
+Fastest database options:
+
+1. In Vercel, open the project.
+2. Go to **Storage**.
+3. Add **Postgres** or connect a Neon/Supabase Postgres database.
+4. Copy the production connection string into `DATABASE_URL`.
+5. Redeploy from the latest `main` branch.
 
 ## Judge Demo Script
 
