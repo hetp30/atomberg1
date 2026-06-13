@@ -2,6 +2,12 @@
 
 AtomCare Live is a browser-first video support platform for customer service teams. Agents create secure support sessions, customers join through a protected invite link, both sides can use video/audio and in-call chat, and the session remains reviewable through history and operations dashboards.
 
+GitHub repository:
+
+```text
+https://github.com/hetp30/atomberg1
+```
+
 ## Demo Credentials
 
 Password for all demo accounts: `password123`
